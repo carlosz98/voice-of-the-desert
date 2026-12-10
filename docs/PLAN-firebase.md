@@ -16,6 +16,8 @@ Agreed with Carlos on 2026-12-10. Nothing here is built yet; this is the checkli
   Felipe or join the letter. All of that needs a signed-in account, and the Firestore
   rules block it too, not just the buttons. (Already live on the React demo for
   comments, uploads, messages, dedications and the letters.)
+- **Felipe's panel is Spanish only** (the public site keeps ES/EN). New panel screens,
+  helper drafts and panel messages only need Spanish.
 - Pending from Carlos: create the project `voz-del-desierto`, add the web app `voz-web`
   with Hosting, paste the `firebaseConfig`.
 

@@ -387,6 +387,13 @@ export function LangProvider({ children }) {
 
 export const useLang = () => useContext(LangContext);
 
+/* 🆕 Felipe's panel is always in Spanish, whatever the site's switch says.
+ * (Saves time: new panel things only need Spanish words.) */
+const spanishOnly = { lang: "es", setLang: () => {}, t: s => translate("es", s) };
+export function SpanishOnly({ children }) {
+  return <LangContext.Provider value={spanishOnly}>{children}</LangContext.Provider>;
+}
+
 /* Felipe greets the visitor by their own time of day. */
 export function greetingFor(date = new Date()) {
   const h = date.getHours();

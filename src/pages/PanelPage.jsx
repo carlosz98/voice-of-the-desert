@@ -10,7 +10,7 @@ import { UserAvatar } from "../components/Avatar.jsx";
 import { ALL_STORIES, ALL_VIDEOS, EPISODES, GENRES, HOST, NEWS_FILTERS, PHOTOS, PLAYLISTS, TRACKS } from "../lib/data.js";
 import { agoFrom, useContent, writes } from "../lib/content.jsx";
 import { dayNumber, isoDay } from "../lib/verses.js";
-import { greetingFor, useLang } from "../lib/i18n.jsx";
+import { greetingFor, useLang, SpanishOnly } from "../lib/i18n.jsx";
 import { Link } from "../lib/router.jsx";
 import { useAuth } from "../lib/auth.jsx";
 import { Navigate } from "react-router-dom";
@@ -822,7 +822,7 @@ function CommentsDesk() {
 
 /* ───────── the panel ───────── */
 
-export default function PanelPage() {
+function Panel() {
   const { t } = useLang();
   const { isFelipe, signOut } = useAuth();
   const [section, setSection] = useState("home");
@@ -930,5 +930,14 @@ export default function PanelPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+// 🆕 the whole panel is in Spanish only (Felipe's language)
+export default function PanelPage() {
+  return (
+    <SpanishOnly>
+      <Panel />
+    </SpanishOnly>
   );
 }

@@ -96,7 +96,8 @@ export default function Navbar() {
               )}
             </ul>
           </nav>
-          <LangToggle className="ml-auto xl:ml-0" />
+          {/* 🆕 no EN/ES switch in the panel: it is always Spanish */}
+          {pathname.startsWith("/panel") ? <span aria-hidden className="ml-auto xl:ml-0" /> : <LangToggle className="ml-auto xl:ml-0" />}
           <AccountButton className="hidden sm:inline-flex" />
           <Link to="/subir" className="pill-ghost hidden bg-earth/35 backdrop-blur-md sm:inline-flex">
             <Upload aria-hidden className="h-4 w-4" /> {t("Upload")}
