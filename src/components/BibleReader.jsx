@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
+import HTMLFlipBook from "react-pageflip";
 import { motion } from "framer-motion";
 import { ArrowRight, BookmarkCheck, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, RotateCw, Star } from "lucide-react";
 import { useLang } from "../lib/i18n.jsx";
@@ -56,109 +57,20 @@ function Page({ verses, number, side, chapterName, first }) {
 }
 
 /* ───────── The turning page ─────────
- * Underneath sits the spread you'll see once the page lands. On top, one
- * leaf turns over the spine: its front is the page you were reading, its
- * back is the page that comes next (like real paper). Light falls across
- * it as it lifts, and it casts a shadow on the page below. */
-const FLIP = { duration: 0.95, ease: [0.55, 0.05, 0.25, 1] };
-
-function Shade({ from, to, side }) {
-  // a soft gradient from the spine that darkens/lightens as the leaf turns
+ * The book is drawn by StPageFlip (react-pageflip): every page is real HTML,
+ * and when you turn one it bends like paper, with the corner lifting first,
+ * light sliding across the curve and a shadow falling on the page below.
+ * You can press the arrows, use the keyboard, click a page, or drag a
+ * corner with the mouse or a finger and let go. */
+const FlipPage = forwardRef(function FlipPage({ children }, ref) {
   return (
-    <motion.span
-      aria-hidden
-      className="pointer-events-none absolute inset-0"
-      style={{ background: `linear-gradient(${side === "right" ? "90deg" : "270deg"}, rgba(60,40,25,0.55), rgba(60,40,25,0.05) 65%)` }}
-      initial={{ opacity: from }}
-      animate={{ opacity: to }}
-      transition={FLIP}
-    />
+    <div ref={ref} className="bible-leaf">
+      {children}
+    </div>
   );
-}
+});
 
-function Book({ pages, at, flip, wide, name, onLand }) {
-  const page = (i, side) => (
-    <Page verses={pages[i]} number={pages[i] ? i + 1 : null} side={side} chapterName={name} first={i === 0} />
-  );
-
-  if (!flip) {
-    return (
-      <div className={`absolute inset-0 grid ${wide ? "grid-cols-2" : ""}`} aria-live="polite">
-        {page(at, wide ? "left" : "single")}
-        {wide && page(at + 1, "right")}
-      </div>
-    );
-  }
-
-  const next = flip.dir > 0;
-  const to = flip.to;
-
-  // what's underneath while the leaf is in the air
-  const base = wide
-    ? next
-      ? [page(at, "left"), page(to + 1, "right")]
-      : [page(to, "left"), page(at + 1, "right")]
-    : [page(next ? to : at, "single")];
-
-  // the leaf: which half it covers, where it hinges, and its two faces
-  const leaf = wide
-    ? next
-      ? { half: "right", origin: "left center", rotate: [0, -180], front: page(at + 1, "right"), back: page(to, "left") }
-      : { half: "left", origin: "right center", rotate: [0, 180], front: page(at, "left"), back: page(to + 1, "right") }
-    : next
-      ? { half: "all", origin: "left center", rotate: [0, -180], front: page(at, "single"), back: <BlankPage /> }
-      : { half: "all", origin: "left center", rotate: [-180, 0], front: page(to, "single"), back: <BlankPage /> };
-
-  const pos = leaf.half === "right" ? "left-1/2 right-0" : leaf.half === "left" ? "left-0 right-1/2" : "inset-x-0";
-  const lift = next ? -1 : 1;
-
-  return (
-    <>
-      <div className={`absolute inset-0 grid ${wide ? "grid-cols-2" : ""}`}>
-        {base.map((b, i) => (
-          <div key={i} className="relative h-full">
-            {b}
-            {/* the shadow the turning page casts on the one below */}
-            <motion.span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 bg-[rgba(60,40,25,0.35)]"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: [0, 0.55, 0] }}
-              transition={FLIP}
-            />
-          </div>
-        ))}
-      </div>
-      <motion.div
-        className={`absolute inset-y-0 z-10 ${pos}`}
-        style={{ transformOrigin: leaf.origin, transformStyle: "preserve-3d" }}
-        initial={{ rotateY: leaf.rotate[0] }}
-        animate={{
-          rotateY: leaf.rotate,
-          // a little lift and curl in the middle of the turn, so it isn't stiff
-          z: [0, 60, 0],
-          skewY: [0, lift * 2.5, 0],
-          scaleY: [1, 1.015, 1],
-        }}
-        transition={FLIP}
-        onAnimationComplete={onLand}
-      >
-        <div className="absolute inset-0 [backface-visibility:hidden]">
-          {leaf.front}
-          <Shade from={0} to={0.6} side={leaf.half === "left" ? "left" : "right"} />
-        </div>
-        <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]">
-          {leaf.back}
-          <Shade from={0.6} to={0} side={leaf.half === "left" ? "right" : "left"} />
-        </div>
-      </motion.div>
-    </>
-  );
-}
-
-function BlankPage() {
-  return <div className="h-full rounded-[6px] bg-[#F6EEDD] shadow-[inset_0_0_40px_rgba(107,85,68,0.18)]" />;
-}
+const Blank = () => <div className="h-full bg-[#F6EEDD] shadow-[inset_0_0_40px_rgba(107,85,68,0.18)]" />;
 
 const idOf = ({ book, chapter }) => `${book}-${chapter}`;
 
@@ -172,7 +84,8 @@ export default function BibleReader() {
   const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0);
   const [page, setPage] = useState(progress.page || 0);
-  const [flip, setFlip] = useState(null); // a page in the middle of turning: { dir, to }
+  const [flip, setFlip] = useState(false); // true while a page is turning
+  const bookRef = useRef(null);
   const [saved, setSaved] = useState(false);
   const current = { book: progress.book, chapter: progress.chapter };
 
@@ -192,16 +105,14 @@ export default function BibleReader() {
   const at = Math.min(wide ? page - (page % 2) : page, Math.max(0, pages.length - 1));
   const last = at + step >= pages.length;
 
+  // the arrows and the keyboard ask the book to turn; StPageFlip does the bending
   const turn = d => {
-    if (flip) return; // let the page land first
+    const book = bookRef.current?.pageFlip();
+    if (!book || flip) return; // let the page land first
     const next = at + d * step;
     if (next < 0 || next >= pages.length) return;
-    setFlip({ dir: d, to: next });
+    d > 0 ? book.flipNext("bottom") : book.flipPrev("bottom");
     setSaved(false);
-  };
-  const land = () => {
-    setPage(flip.to);
-    setFlip(null);
   };
 
   useEffect(() => {
@@ -220,7 +131,7 @@ export default function BibleReader() {
     setProgress(p);
     writeProgress(p);
     setPage(0);
-    setFlip(null);
+    setFlip(false);
     setSaved(false);
   };
 
@@ -311,14 +222,9 @@ export default function BibleReader() {
         <div aria-hidden className="absolute -inset-3 rounded-[14px] bg-[#5A3A26] shadow-[0_40px_80px_rgba(43,29,23,0.35)] sm:-inset-4" />
         <div aria-hidden className="absolute -top-5 right-16 z-20 h-24 w-6 bg-rust shadow-md [clip-path:polygon(0_0,100%_0,100%_100%,50%_82%,0_100%)]" />
 
-        <motion.div
-          className="relative h-[640px] touch-pan-y [perspective:2000px] sm:h-[600px]"
-          onPanEnd={(e, info) => {
-            if (Math.abs(info.offset.x) > 60 && Math.abs(info.offset.x) > Math.abs(info.offset.y)) turn(info.offset.x < 0 ? 1 : -1);
-          }}
-        >
+        <div className="relative min-h-[420px]">
           {!chapter && !failed && (
-            <div className={`grid h-full gap-0 ${wide ? "grid-cols-2" : ""}`}>
+            <div className={`grid h-[600px] gap-0 ${wide ? "grid-cols-2" : ""}`}>
               {[0, 1].slice(0, wide ? 2 : 1).map(i => (
                 <div key={i} className={`flex flex-col gap-3 bg-[#FBF5E8] p-10 ${i === 0 ? "rounded-l-[6px]" : "rounded-r-[6px]"} ${!wide ? "rounded-[6px]" : ""}`}>
                   {[90, 80, 95, 70, 85, 60].map((w, j) => <span key={j} aria-hidden className="h-4 animate-pulse rounded-full bg-[#EFE4CF]" style={{ width: `${w}%` }} />)}
@@ -327,15 +233,47 @@ export default function BibleReader() {
             </div>
           )}
           {failed && (
-            <div className="flex h-full flex-col items-center justify-center gap-4 rounded-[6px] bg-[#FBF5E8] p-10 text-center">
+            <div className="flex h-[600px] flex-col items-center justify-center gap-4 rounded-[6px] bg-[#FBF5E8] p-10 text-center">
               <p className="text-lg text-loam">{t("We couldn't load the verse right now.")}</p>
               <button type="button" onClick={() => setTries(n => n + 1)} className="pill-dark"><RotateCw aria-hidden className="h-4 w-4" /> {t("Try again")}</button>
             </div>
           )}
-          {chapter && <Book pages={pages} at={at} flip={flip} wide={wide} name={chapter.name} onLand={land} />}
+          {chapter && (
+            <HTMLFlipBook
+              // a new book for each chapter / screen size, opened at the saved page
+              key={`${idOf(current)}-${wide ? "w" : "n"}-${pages.length}`}
+              ref={bookRef}
+              className="bible-book mx-auto"
+              style={{}}
+              width={500}
+              height={600}
+              size="stretch"
+              minWidth={260}
+              maxWidth={510}
+              minHeight={420}
+              maxHeight={640}
+              usePortrait={!wide}
+              showCover={false}
+              drawShadow
+              maxShadowOpacity={0.5}
+              flippingTime={900}
+              startPage={at}
+              mobileScrollSupport
+              showPageCorners
+              swipeDistance={40}
+              clickEventForward
+              onFlip={e => { setPage(e.data); setSaved(false); }}
+              onChangeState={e => setFlip(e.data === "flipping" || e.data === "user_fold")}
+            >
+              {[...pages, ...(wide && pages.length % 2 ? [null] : [])].map((verses, i) => (
+                <FlipPage key={i}>
+                  {verses ? <Page verses={verses} number={i + 1} side={wide ? (i % 2 ? "right" : "left") : "single"} chapterName={chapter.name} first={i === 0} /> : <Blank />}
+                </FlipPage>
+              ))}
+            </HTMLFlipBook>
+          )}
           {/* the spine */}
-          {wide && <div aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-px -translate-x-1/2 bg-[#D9C7A6]" />}
-        </motion.div>
+        </div>
       </div>
 
       {/* turn, save */}
