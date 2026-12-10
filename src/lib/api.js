@@ -77,25 +77,35 @@ async function hash(text) {
   return `weak-${h}`;
 }
 
-// Felipe's demo password is a long passphrase. Only its SHA-256 hash is here,
-// so reading this code doesn't reveal it. (The real site uses PHP + bcrypt.)
-const FELIPE_DEMO_HASH = "7af67054d91b41ba7dfc027d76262d25f3a58565ddd8e633f4114d86ae9540f0";
+// Felipe's panel opens for ONE email only: his. The email itself isn't written here,
+// only a scrambled fingerprint of it (SHA-256), so reading this code doesn't show it.
+// There's no password in the code either: Felipe creates his own account on /cuenta
+// with his email and the password he chooses, and that account becomes the panel's owner.
+const FELIPE_EMAIL_HASH = "9ac1f65cbd2db3454a7624cc9d318be8437548cd0ba3fc231910203182c67a97";
+async function isFelipeEmail(email) {
+  if (!globalThis.crypto?.subtle) return false;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`votd-felipe:${String(email || "").trim().toLowerCase()}`));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("") === FELIPE_EMAIL_HASH;
+}
 
 async function demoUsers() {
   let users;
   try { users = JSON.parse(localStorage.getItem(USERS_KEY)); } catch {}
-  // browsers that saved the old, simple password get the new one
+  // browsers that still have the old sample "Felipe" account: it's gone, and nobody
+  // keeps the panel unless their email is Felipe's real one
   if (Array.isArray(users)) {
-    const felipe = users.find(u => u.id === 1);
-    if (felipe && felipe.hash !== FELIPE_DEMO_HASH) {
-      felipe.hash = FELIPE_DEMO_HASH;
-      saveDemoUsers(users);
+    let changed = false;
+    users = users.filter(u => u.email !== "felipe@example.com" || ((changed = true), false));
+    for (const u of users) {
+      const owner = await isFelipeEmail(u.email);
+      if (u.role === "felipe" && !owner) { u.role = "user"; changed = true; }
+      if (owner && u.role !== "felipe") { u.role = "felipe"; changed = true; }
     }
+    if (changed) saveDemoUsers(users);
   }
   if (!Array.isArray(users)) {
     // the same two accounts as the database's 02_seed.sql
     users = [
-      { id: 1, name: "Felipe Lerma", email: "felipe@example.com", role: "felipe", town: "Chihuahua", hash: FELIPE_DEMO_HASH, created_at: "2026-10-01T12:00:00Z" },
       { id: 2, name: "Rosa M.", email: "rosa@example.com", role: "user", town: "Chihuahua", avatar: "preset:sun", hash: await hash("demo1234"), created_at: "2026-10-02T12:00:00Z" },
     ];
     saveDemoUsers(users);
@@ -140,7 +150,7 @@ const demo = {
     if (new TextEncoder().encode(password).length > 72) throw new ApiError("The password can be at most 72 characters.", 400);
     const users = await demoUsers();
     if (users.some(u => u.email === email)) throw new ApiError("There is already an account with that email. Try signing in.", 409);
-    const user = { id: Math.max(...users.map(u => u.id)) + 1, name, email, role: "user", town: (town || "").trim() || null, avatar: checkAvatar(avatar), hash: await hash(password), created_at: new Date().toISOString() };
+    const user = { id: Math.max(0, ...users.map(u => u.id)) + 1, name, email, role: (await isFelipeEmail(email)) ? "felipe" : "user", town: (town || "").trim() || null, avatar: checkAvatar(avatar), hash: await hash(password), created_at: new Date().toISOString() };
     saveDemoUsers([...users, user]);
     return { token: newToken(), user: publicUser(user) };
   },
