@@ -2,8 +2,9 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BookOpen, Check, ChevronRight, Clapperboard, Eye, EyeOff, FileText, Home as HomeIcon, ImagePlus, LifeBuoy, LogOut,
-  Inbox, MessageCircle, Mic, Music, NotebookPen, Plus, Send, Trash2, Upload, X,
+  Inbox, LayoutList, Mail, MessageCircle, Mic, Music, NotebookPen, Plus, Send, Ticket, Trash2, Upload, Users, X,
 } from "lucide-react";
+import { LetterDesk, MessagesDesk, PeopleDesk, PostedDesk, useUnreadCount } from "../components/panel/Manage.jsx";
 import { ReviewDesk, usePendingCount } from "../components/Submissions.jsx";
 import { UserAvatar } from "../components/Avatar.jsx";
 import { ALL_STORIES, ALL_VIDEOS, EPISODES, GENRES, HOST, NEWS_FILTERS, PHOTOS, PLAYLISTS, TRACKS } from "../lib/data.js";
@@ -35,8 +36,12 @@ const SECTIONS = [
   { id: "podcast", icon: Mic, label: "Podcast episode" },
   { id: "verse", icon: BookOpen, label: "Verse of the day" },
   { id: "note", icon: NotebookPen, label: "Quick note" },
+  { id: "posted", icon: LayoutList, label: "On the site" },
+  { id: "messages", icon: Mail, label: "Messages" },
   { id: "comments", icon: MessageCircle, label: "Comments" },
   { id: "submissions", icon: Inbox, label: "Submissions" },
+  { id: "letter", icon: Ticket, label: "The letter" },
+  { id: "people", icon: Users, label: "Accounts" },
   { id: "guide", icon: LifeBuoy, label: "Guide" },
 ];
 
@@ -824,6 +829,7 @@ export default function PanelPage() {
   const [recent, setRecent] = useState([]);
   const [story, setStory] = useState(null); // chosen on "What's happening today"
   const [pending, refreshPending] = usePendingCount();
+  const [unread, refreshUnread] = useUnreadCount();
   const { live, reload } = useContent();
 
   useEffect(() => {
@@ -865,7 +871,11 @@ export default function PanelPage() {
     podcast: <PodcastForm onPublish={publish} />,
     verse: <VerseForm onPublish={publish} />,
     note: <NoteForm onPublish={publish} />,
+    posted: <PostedDesk />,
+    messages: <MessagesDesk onChange={refreshUnread} />,
     comments: <CommentsDesk />,
+    letter: <LetterDesk />,
+    people: <PeopleDesk />,
     submissions: <ReviewDesk onChange={refreshPending} />,
     guide: <Guide go={go} />,
   };
@@ -896,6 +906,9 @@ export default function PanelPage() {
                       <s.icon aria-hidden className="h-5 w-5 flex-none" /> {t(s.label)}
                       {s.id === "submissions" && pending > 0 && (
                         <span aria-label={`${pending} ${t("waiting")}`} className={`ml-auto grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs font-bold ${section === s.id ? "bg-umber text-gold" : "bg-gold text-umber"}`}>{pending}</span>
+                      )}
+                      {s.id === "messages" && unread > 0 && (
+                        <span aria-label={`${unread} ${t("new")}`} className={`ml-auto grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs font-bold ${section === s.id ? "bg-umber text-gold" : "bg-gold text-umber"}`}>{unread}</span>
                       )}
                     </button>
                   </li>

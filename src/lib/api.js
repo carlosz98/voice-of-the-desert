@@ -309,3 +309,72 @@ export const accounts = LIVE
       remove: password => call("account.php", { method: "DELETE", body: { password } }),
     }
   : demo;
+
+/* ---------- Felipe's inbox, letter list and accounts ----------
+ * LIVE: messages.php, newsletter.php and users.php (only Felipe can read).
+ * DEMO: kept in this browser, so the panel can be tried out:
+ *   a message sent on /felipe or an email left on the ticket shows up in the panel. */
+const MSG_KEY = "votd-demo-messages";
+const LETTER_KEY = "votd-demo-letter";
+const readList = key => { try { const l = JSON.parse(localStorage.getItem(key)); return Array.isArray(l) ? l : []; } catch { return []; } };
+const writeList = (key, list) => { try { localStorage.setItem(key, JSON.stringify(list)); } catch {} };
+const nextId = list => list.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+const nowIso = () => new Date().toISOString();
+
+const demoInbox = {
+  messages: {
+    send: async ({ name, message }) => {
+      const s = session.get();
+      const list = readList(MSG_KEY);
+      list.unshift({ id: nextId(list), name: s?.user?.name || name, message, is_read: false, created_at: nowIso(),
+                     sender_email: s?.user?.email || null, sender_town: s?.user?.town || null });
+      writeList(MSG_KEY, list);
+      return { ok: true };
+    },
+    list: async () => { if (!session.get()?.user || session.get().user.role !== "felipe") throw new ApiError("Only Felipe can do this.", 403); return readList(MSG_KEY); },
+    markRead: async id => { writeList(MSG_KEY, readList(MSG_KEY).map(m => (m.id === id ? { ...m, is_read: true } : m))); return { ok: true }; },
+    remove: async id => { writeList(MSG_KEY, readList(MSG_KEY).filter(m => m.id !== id)); return { ok: true }; },
+  },
+  letter: {
+    join: async email => {
+      const e = String(email || "").trim().toLowerCase();
+      if (!validEmail(e)) throw new ApiError("That email doesn't look right.", 400);
+      const list = readList(LETTER_KEY);
+      if (!list.some(x => x.email === e)) { list.unshift({ id: nextId(list), email: e, created_at: nowIso() }); writeList(LETTER_KEY, list); }
+      return { ok: true };
+    },
+    list: async () => readList(LETTER_KEY),
+    remove: async id => { writeList(LETTER_KEY, readList(LETTER_KEY).filter(x => x.id !== id)); return { ok: true }; },
+  },
+  people: {
+    list: async () => (await demoUsers()).map(u => ({ ...publicUser(u), created_at: u.created_at, comment_count: 0 })),
+    remove: async id => {
+      const users = await demoUsers();
+      const target = users.find(u => u.id === id);
+      if (!target) throw new ApiError("Account not found", 404);
+      if (target.role === "felipe") throw new ApiError("You can't delete your own account here.", 400);
+      saveDemoUsers(users.filter(u => u.id !== id));
+      return { ok: true };
+    },
+  },
+};
+
+export const inbox = LIVE
+  ? {
+      messages: {
+        send: data => call("messages.php", { method: "POST", body: data }),
+        list: () => call("messages.php"),
+        markRead: id => call("messages.php", { method: "PUT", params: { id } }),
+        remove: id => call("messages.php", { method: "DELETE", params: { id } }),
+      },
+      letter: {
+        join: email => call("newsletter.php", { method: "POST", body: { email } }),
+        list: () => call("newsletter.php"),
+        remove: id => call("newsletter.php", { method: "DELETE", params: { id } }),
+      },
+      people: {
+        list: () => call("users.php"),
+        remove: id => call("users.php", { method: "DELETE", params: { id } }),
+      },
+    }
+  : demoInbox;

@@ -241,7 +241,7 @@ export const HOST = {
   initials: "FL",
   photo: img("felipe.webp"),
   face: img("felipe-face.webp"), // close crop for small round avatars
-  welcome: "[A one-line welcome from Felipe, in his own words.]",
+  welcome: "I'm very happy to share the world with everyone.",
   bio: "Felipe was born and raised in Chihuahua, Mexico, and he's the voice behind everything here. He loves music, and he loves to share what's going on in the world: he picks the news and adds his take, writes the articles and notes, chooses the music and hosts the podcast.",
   roles: ["Articles & notes", "News commentary", "Music picks", "The podcast"],
   social: "[@social handle]",

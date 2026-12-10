@@ -311,13 +311,10 @@ export default function Upload({ pageTitle = false }) {
             title={t("First to hear new episodes and Felipe's picks")}
             successMessage={t("You're on the list. See you Friday.")}
             footnote={t(LIVE ? "Only to send you the letter. Ask Felipe anytime to take you off." : "Demo: no emails are actually sent.")}
-            onSubscribe={
-              LIVE
-                ? email =>
-                    writes.subscribe(email).catch(err => {
-                      throw new Error(t(err.message)); // shown on the ticket, in the visitor's language
-                    })
-                : undefined
+            onSubscribe={email =>
+              writes.subscribe(email).catch(err => {
+                throw new Error(t(err.message)); // shown on the ticket, in the visitor's language
+              })
             }
             buttonLabel={t("Join")}
             emailLabel={t("Email address")}

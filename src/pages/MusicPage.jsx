@@ -261,14 +261,16 @@ export default function MusicPage() {
                         type="button"
                         onClick={() => play(tr.i)}
                         aria-current={current ? "true" : undefined}
-                        className={`grid w-full grid-cols-[32px_48px_1fr_auto] items-center gap-4 border-b border-dune px-2 py-3 text-left transition-colors hover:bg-paper/70 sm:grid-cols-[32px_48px_1fr_150px_90px_56px] ${current ? "bg-paper" : ""}`}
+                        aria-label={`${t(current && playing ? "Pause" : "Play")}: ${tr.title}, ${tr.artist}`}
+                        className={`group grid w-full grid-cols-[40px_48px_1fr_auto] items-center gap-4 border-b border-dune px-2 py-3 text-left transition-colors hover:bg-paper/70 sm:grid-cols-[40px_48px_1fr_150px_90px_56px] ${current ? "bg-paper" : ""}`}
                       >
-                        <span className="grid place-items-center font-display text-sm font-semibold tabular-nums text-ochre">
-                          {current ? <Equalizer on={playing} /> : String(tr.i + 1).padStart(2, "0")}
+                        {/* a round play button on every row (pause on the one that's playing) */}
+                        <span aria-hidden className={`grid h-9 w-9 place-items-center rounded-full transition-all duration-200 group-hover:scale-110 ${current ? "bg-gold text-umber shadow-[0_6px_18px_rgba(230,176,74,0.45)]" : "bg-umber text-gold group-hover:bg-gold group-hover:text-umber"}`}>
+                          {current && playing ? <Pause className="h-4 w-4" fill="currentColor" /> : <Play className="ml-0.5 h-4 w-4" fill="currentColor" />}
                         </span>
                         <img src={tr.photo} alt="" loading="lazy" className="h-12 w-12 rounded-lg object-cover" style={{ objectPosition: tr.pos }} />
                         <span className="flex min-w-0 flex-col">
-                          <strong className="flex items-center gap-2 text-base"><span className="truncate">{tr.title}</span>{tr.isNew && <NewBadge className="flex-none" />}</strong>
+                          <strong className="flex items-center gap-2 text-base"><span className="truncate">{tr.title}</span>{current && <Equalizer on={playing} />}{tr.isNew && <NewBadge className="flex-none" />}</strong>
                           <span className="truncate text-sm text-bark">{tr.artist}</span>
                         </span>
                         <span className="hidden truncate text-sm text-bark sm:block">{tr.album}</span>

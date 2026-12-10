@@ -108,7 +108,7 @@ const ES = {
   "Greetings from Chihuahua": "Saludos desde Chihuahua",
   "VOICE OF THE DESERT ✦ STORIES ✦ MUSIC ✦": "LA VOZ DEL DESIERTO ✦ HISTORIAS ✦ MÚSICA ✦",
   "Signed, Felipe": "Firmado, Felipe",
-  "[A one-line welcome from Felipe, in his own words.]": "[Una bienvenida corta de Felipe, en sus propias palabras.]",
+  "I'm very happy to share the world with everyone.": "Estoy muy feliz de compartir el mundo con todos.",
   "Felipe was born and raised in Chihuahua, Mexico, and he's the voice behind everything here. He loves music, and he loves to share what's going on in the world: he picks the news and adds his take, writes the articles and notes, chooses the music and hosts the podcast.": "Felipe nació y creció en Chihuahua, México, y es la voz detrás de todo lo que hay aquí. Ama la música y le gusta compartir lo que está pasando en el mundo: escoge las noticias y les pone su opinión, escribe los artículos y las notas, elige la música y conduce el pódcast.",
   "Articles & notes": "Artículos y notas",
   "News commentary": "Comentario de noticias",

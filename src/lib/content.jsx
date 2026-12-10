@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { call, LIVE } from "./api.js";
+import { call, inbox, LIVE } from "./api.js";
 import Loading from "../components/Loading.jsx";
 import { ALL_STORIES, ARTICLES, DESK, LEAD_STORY, PHOTOS } from "./data.js";
 import { ALL_VIDEOS, DEDICATIONS, EPISODES, TRACKS } from "./media.js";
@@ -278,13 +278,16 @@ export function useDetail(type, slug) {
 
 /* ---------- writes ---------- */
 
+// which PHP file keeps each kind of thing
+const FILES = { article: "articles.php", video: "videos.php", song: "songs.php", episode: "episodes.php", desk: "desk.php" };
+
 export const writes = {
   // comments (signed in)
   comment: (type, itemId, text) => call("comments.php", { method: "POST", body: { type, id: itemId, text } }).then(shapeComment),
   deleteComment: id => call("comments.php", { method: "DELETE", params: { id } }),
   // anyone
   dedicate: ({ name, to, songId, text }) => call("dedications.php", { method: "POST", body: { name, to_whom: to, song_id: songId, message: text } }).then(shapeDedication),
-  message: ({ name, message }) => call("messages.php", { method: "POST", body: { name, message } }),
+  message: ({ name, message }) => inbox.messages.send({ name, message }),
   play: songDbId => call("songs.php", { method: "POST", params: { id: songDbId, play: 1 } }),
   // Felipe
   addArticle: data => call("articles.php", { method: "POST", body: data }).then(shapeStory),
@@ -296,5 +299,8 @@ export const writes = {
   removeAvatar: userId => call("avatars.php", { method: "DELETE", params: { user: userId } }),
   setVerse: data => call("verses.php", { method: "POST", body: data }),
   // anyone
-  subscribe: email => call("newsletter.php", { method: "POST", body: { email } }),
+  subscribe: email => inbox.letter.join(email),
+  // Felipe edits or deletes something already on the site (LIVE only: the sample can't change)
+  update: (type, dbId, data) => call(FILES[type], { method: "PUT", params: { id: dbId }, body: data }),
+  remove: (type, dbId) => call(FILES[type], { method: "DELETE", params: { id: dbId } }),
 };

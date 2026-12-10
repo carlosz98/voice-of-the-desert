@@ -40,7 +40,6 @@ function WriteToFelipe() {
     const form = new FormData(e.currentTarget);
     const unkind = kindCheck(form.get("name"), form.get("message")); // no bad words, even in private
     if (unkind) return setError(unkind);
-    if (!live) return setSent(true);
     setBusy(true);
     setError("");
     try {
