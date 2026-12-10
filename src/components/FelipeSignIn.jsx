@@ -1,16 +1,18 @@
 import { motion } from "framer-motion";
-import { LayoutDashboard, Lock, LogOut } from "lucide-react";
+import { LayoutDashboard, LogOut } from "lucide-react";
 import { HOST } from "../lib/data.js";
 import { useAuth } from "../lib/auth.jsx";
 import { useLang } from "../lib/i18n.jsx";
 import { Link } from "../lib/router.jsx";
 
-/* A quiet line at the bottom of Felipe's profile. Felipe signs in with his
- * account like everyone else (on /cuenta); because his account is the
- * host's, "Mi panel" appears in the menu. */
+/* A greeting at the bottom of Felipe's profile, shown only to Felipe once he's
+ * signed in (on /cuenta, like everyone else) with his own account. */
 export default function FelipeSignIn() {
   const { t } = useLang();
   const { isFelipe, signOut } = useAuth();
+  // visitors see nothing here: like the Google Cloud version, the panel only
+  // appears (in the menu and here) once Felipe has signed in with his own account
+  if (!isFelipe) return null;
 
   return (
     <section id="entrar" aria-label={t("Are you Felipe?")} className="scroll-mt-28 border-t border-dune bg-bone">
@@ -29,14 +31,7 @@ export default function FelipeSignIn() {
               </button>
             </div>
           </motion.div>
-        ) : (
-          <Link
-            to={`/cuenta?volver=${encodeURIComponent("/panel")}`}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-semibold text-bark transition-colors hover:text-umber"
-          >
-            <Lock aria-hidden className="h-4 w-4" /> {t("Are you Felipe?")} <span className="underline underline-offset-4">{t("Sign in")}</span>
-          </Link>
-        )}
+        ) : null}
       </div>
     </section>
   );
