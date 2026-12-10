@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronRight, Copy, ImageDown, RotateCw } from "lucide-react";
+import { Check, ChevronRight, Copy, ImageDown, Mail, RotateCw } from "lucide-react";
 import { HOST, PHOTOS } from "../lib/data.js";
 import { useLang } from "../lib/i18n.jsx";
 import { Link } from "../lib/router.jsx";
 import { dayNumber, loadDayVerse } from "../lib/verses.js";
 import { LIVE } from "../lib/api.js";
+import { useAuth } from "../lib/auth.jsx";
+import { writes } from "../lib/content.jsx";
+import SignInNeeded from "../components/ui/SignInNeeded.jsx";
 import { saveVerseImage } from "../lib/verse-image.js";
 import { dateFor } from "../components/Verse.jsx";
 import { WhatsAppGlyph, whatsappLink } from "../components/TopStrip.jsx";
@@ -52,6 +55,7 @@ function VerseText({ text }) {
 
 export default function VersePage() {
   const { t, lang } = useLang();
+  const { user } = useAuth();
   const [day, setDay] = useState(TODAY);
   const [state, setState] = useState({ status: "loading" });
   const [tries, setTries] = useState(0);
@@ -258,6 +262,10 @@ export default function VersePage() {
               <p className="font-serif text-[clamp(22px,2.4vw,26px)] italic leading-snug text-loam">{t("[A few words from Felipe about his faith and why he shares the Word here.]")}</p>
               <p className="text-sm text-bark">Reina-Valera 1909 · King James · getBible</p>
             </div>
+            {/* 🆕 visitors only look: the morning verse email needs an account */}
+            {!user ? (
+              <SignInNeeded icon={Mail} title="Sign in to get the verse every morning" className="mx-auto w-full max-w-lg" />
+            ) : (
             <motion.div
               initial={{ opacity: 0, y: 30, rotate: 2 }}
               whileInView={{ opacity: 1, y: 0, rotate: 1 }}
@@ -272,11 +280,17 @@ export default function VersePage() {
                 eyebrow={t("EVERY MORNING, BEFORE COFFEE")}
                 title={t("Get the verse every morning")}
                 successMessage={t("You're on the list. See you tomorrow morning.")}
-                footnote={t("Demo: no emails are actually sent.")}
+                footnote={t(LIVE ? "Only to send you the letter. Ask Felipe anytime to take you off." : "Demo: no emails are actually sent.")}
+                onSubscribe={email =>
+                  writes.subscribe(email).catch(err => {
+                    throw new Error(t(err.message));
+                  })
+                }
                 buttonLabel={t("Join")}
                 emailLabel={t("Email address")}
               />
             </motion.div>
+            )}
           </div>
         </section>
       </div>

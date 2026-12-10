@@ -4,6 +4,7 @@ import { BookOpen, Check, Mountain, Music, Newspaper, Send } from "lucide-react"
 import { HOST, SLIDES } from "../lib/data.js";
 import { useLang } from "../lib/i18n.jsx";
 import { useAuth } from "../lib/auth.jsx";
+import SignInNeeded from "../components/ui/SignInNeeded.jsx";
 import { useContent, writes } from "../lib/content.jsx";
 import { kindCheck } from "../lib/kind-words.js";
 import Host from "../components/Host.jsx";
@@ -51,6 +52,8 @@ function WriteToFelipe() {
     setBusy(false);
   };
   const field = "h-12 rounded-xl border border-dune bg-bone px-3.5 text-base font-normal outline-none focus:border-gold focus:ring-2 focus:ring-gold/40";
+  // 🆕 visitors only look: writing to Felipe needs an account
+  if (!user) return <SignInNeeded title="Sign in to write to Felipe" text="With a free account you can send Felipe a private message." />;
   return (
     <AnimatePresence mode="wait" initial={false}>
       {sent ? (

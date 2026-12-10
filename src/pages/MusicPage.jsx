@@ -6,6 +6,7 @@ import { useContent, writes } from "../lib/content.jsx";
 import { kindCheck } from "../lib/kind-words.js";
 import { useLang } from "../lib/i18n.jsx";
 import { useAuth } from "../lib/auth.jsx";
+import SignInNeeded from "../components/ui/SignInNeeded.jsx";
 import { fmt, usePlayer } from "../lib/player.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import { Accent } from "../components/ui/Accent.jsx";
@@ -122,6 +123,10 @@ function Dedicate() {
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.1fr_1fr]">
+      {/* 🆕 visitors only look: dedications need an account */}
+      {!user ? (
+        <SignInNeeded icon={Heart} title="Sign in to dedicate a song" text="Send a song to someone you love, and Felipe will read your dedication on the show." className="self-start" />
+      ) : (
       <form onSubmit={submit} className="flex min-w-0 flex-col gap-4 rounded-[22px] bg-cream p-6 shadow-[0_24px_60px_rgba(43,29,23,0.1)] sm:p-8">
         <h3 className="flex items-center gap-2.5 font-display text-2xl font-semibold"><Heart aria-hidden className="h-6 w-6 text-rust" /> {t("Dedicate a song")}</h3>
         <p className="text-loam">{t("Send a song to someone you love, and Felipe will read your dedication on the show.")}</p>
@@ -158,6 +163,7 @@ function Dedicate() {
         </AnimatePresence>
         {!live && <p className="text-xs text-bark">{t("Demo: nothing is sent yet.")}</p>}
       </form>
+      )}
 
       <div className="flex min-w-0 flex-col gap-4">
         <h3 className="font-display text-xl font-semibold">{t("Recent dedications")}</h3>

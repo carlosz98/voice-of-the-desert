@@ -66,7 +66,7 @@ function SignInFirst() {
       <span className="grid h-14 w-14 place-items-center rounded-full bg-gold/25 text-ochre"><UploadCloud aria-hidden className="h-7 w-7" /></span>
       <strong className="font-display text-2xl font-semibold">{t("Sign in to send something to Felipe")}</strong>
       <p className="max-w-[460px] text-[17px] leading-relaxed text-loam">
-        {t("With a free account you can send videos, songs, photos and news, and see when Felipe answers.")}
+        {t("With a free account you can send videos, songs, photos and news, get the weekly letter, and see when Felipe answers.")}
       </p>
       <div className="flex flex-wrap justify-center gap-2.5">
         <Link to={`/cuenta?volver=${back}`} className="pill-dark min-h-[52px] px-6 text-base">{t("Sign in")}</Link>
@@ -294,32 +294,35 @@ export default function Upload({ pageTitle = false }) {
           </AnimatePresence>
         </Reveal>
 
+        {/* 🆕 the letter is for signed-in people only (visitors already see the sign-in card above) */}
         {/* 21st.dev newsletter ticket, same treatment as the library site:
             a stub that springs in at a tilt, with notches punched out of the band */}
-        <motion.div
-          initial={{ opacity: 0, y: 30, rotate: -2 }}
-          whileInView={{ opacity: 1, y: 0, rotate: -1 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ type: "spring", stiffness: 120, damping: 16 }}
-          className="relative z-10 mt-10 w-full max-w-lg"
-        >
-          <span aria-hidden className="absolute -left-3 top-1/2 z-10 h-6 w-6 -translate-y-1/2 rounded-full bg-sand" />
-          <span aria-hidden className="absolute -right-3 top-1/2 z-10 h-6 w-6 -translate-y-1/2 rounded-full bg-sand" />
-          <BlockNewsletter
-            className="rounded-lg border-dune bg-cream shadow-2xl shadow-[rgba(43,29,23,0.35)] [&_button]:h-11 [&_button]:font-bold [&_input]:h-11 [&_input]:text-base"
-            eyebrow={t("THE CARAVAN LETTER, WEEKLY")}
-            title={t("First to hear new episodes and Felipe's picks")}
-            successMessage={t("You're on the list. See you Friday.")}
-            footnote={t(LIVE ? "Only to send you the letter. Ask Felipe anytime to take you off." : "Demo: no emails are actually sent.")}
-            onSubscribe={email =>
-              writes.subscribe(email).catch(err => {
-                throw new Error(t(err.message)); // shown on the ticket, in the visitor's language
-              })
-            }
-            buttonLabel={t("Join")}
-            emailLabel={t("Email address")}
-          />
-        </motion.div>
+        {user && (
+          <motion.div
+            initial={{ opacity: 0, y: 30, rotate: -2 }}
+            whileInView={{ opacity: 1, y: 0, rotate: -1 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ type: "spring", stiffness: 120, damping: 16 }}
+            className="relative z-10 mt-10 w-full max-w-lg"
+          >
+            <span aria-hidden className="absolute -left-3 top-1/2 z-10 h-6 w-6 -translate-y-1/2 rounded-full bg-sand" />
+            <span aria-hidden className="absolute -right-3 top-1/2 z-10 h-6 w-6 -translate-y-1/2 rounded-full bg-sand" />
+            <BlockNewsletter
+              className="rounded-lg border-dune bg-cream shadow-2xl shadow-[rgba(43,29,23,0.35)] [&_button]:h-11 [&_button]:font-bold [&_input]:h-11 [&_input]:text-base"
+              eyebrow={t("THE CARAVAN LETTER, WEEKLY")}
+              title={t("First to hear new episodes and Felipe's picks")}
+              successMessage={t("You're on the list. See you Friday.")}
+              footnote={t(LIVE ? "Only to send you the letter. Ask Felipe anytime to take you off." : "Demo: no emails are actually sent.")}
+              onSubscribe={email =>
+                writes.subscribe(email).catch(err => {
+                  throw new Error(t(err.message)); // shown on the ticket, in the visitor's language
+                })
+              }
+              buttonLabel={t("Join")}
+              emailLabel={t("Email address")}
+            />
+          </motion.div>
+        )}
 
         {/* a goodbye in his handwriting before the page ends */}
         <motion.figure
